@@ -40,7 +40,7 @@ def login(user: UserLogin,
 def refresh_token(refresh_token:str):
     try:
         payload = jwt.decode(refresh_token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
-        if playload.get("type") != "refresh":
+        if payload.get("type") != "refresh":
             raise HTTPException(status_code=400, detail="Invalid token type.")
         user_id = payload.get("sub")
         if not user_id:
