@@ -1,10 +1,12 @@
+from app.core.security import get_current_user
 from app.database import getdb
+from app.models.user import User
 from fastapi import APIRouter, Depends, HTTPException 
 from app.schemas.auth import UserRegister, UserLogin
 from sqlalchemy.orm import Session
 from app.services.token_service import create_access_token, create_refresh_access_token
 from app.services.auth_service import register_user, login_user
-from core.config import settings
+from app.core.config import settings
 
 from jose import JWTError, jwt
 
@@ -27,8 +29,8 @@ def login(user: UserLogin,
           db:Session = Depends(getdb)):
     try:
         existing_user= login_user(db, user)
-        access_token= create_access_token({"sub": existing_user.id})
-        refresh_token= create_refresh_access_token({"sub": existing_user.id})
+        access_token= create_access_token({"sub": str(existing_user.id)})
+        refresh_token= create_refresh_access_token({"sub": str(existing_user.id)})
         return {"access_token": access_token, "refresh_token": refresh_token, "token_type": "bearer", "message": "Login successful."}
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))    
@@ -51,4 +53,10 @@ def refresh_token(refresh_token:str):
         
     except JWTError:
         raise HTTPException(status_code=401, detail="Refresh token has expired.")
+    
+    
+@router.get("/me")
+def get_me(user: User = Depends(get_current_user)):
+    return {"id": user.id, "email": user.email, "name": user.name}
+
     
